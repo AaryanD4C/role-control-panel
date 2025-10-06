@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Bar } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -19,76 +19,110 @@ ChartJS.register(
   Legend
 );
 
-const data = {
+const baseData = {
   labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   datasets: [
     {
       label: 'Signups',
       data: [12, 19, 8, 27, 23, 15, 9],
-        backgroundColor: 'hsl(142, 76%, 36%)',
-        borderColor: 'hsl(142, 76%, 36%)',
       borderWidth: 2,
       borderRadius: 6,
     },
     {
       label: 'Logins',
       data: [89, 103, 78, 134, 156, 67, 45],
-        backgroundColor: 'hsl(220, 70%, 50%)',
-        borderColor: 'hsl(220, 70%, 50%)',
       borderWidth: 2,
       borderRadius: 6,
     },
   ],
 };
 
-const options = {
+const baseOptions = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
     legend: {
       position: 'top' as const,
-      labels: {
-        color: 'hsl(var(--muted-foreground))',
-        font: {
-          size: 12,
-        },
-      },
+      labels: {},
     },
     tooltip: {
-      backgroundColor: 'hsl(var(--card))',
-      titleColor: 'hsl(var(--card-foreground))',
-      bodyColor: 'hsl(var(--card-foreground))',
-      borderColor: 'hsl(var(--border))',
       borderWidth: 1,
     },
   },
   scales: {
     x: {
-      ticks: {
-        color: 'hsl(var(--muted-foreground))',
-        font: {
-          size: 12,
-        },
-      },
-      grid: {
-        color: 'hsl(var(--muted))',
-      },
+      ticks: {},
+      grid: {},
     },
     y: {
-      ticks: {
-        color: 'hsl(var(--muted-foreground))',
-        font: {
-          size: 12,
-        },
-      },
-      grid: {
-        color: 'hsl(var(--muted))',
-      },
+      ticks: {},
+      grid: {},
     },
   },
 };
 
 export function OverviewChart() {
+  const colors = useMemo(() => {
+    const get = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const hsl = (n: string) => `hsl(${get(n)})`;
+    return {
+      muted: hsl('--muted'),
+      mutedForeground: hsl('--muted-foreground'),
+      card: hsl('--card'),
+      cardForeground: hsl('--card-foreground'),
+      border: hsl('--border'),
+      chart1: hsl('--chart-4'),
+      chart2: hsl('--chart-1'),
+    };
+  }, []);
+
+  const data = useMemo(() => ({
+    ...baseData,
+    datasets: [
+      {
+        ...baseData.datasets[0],
+        backgroundColor: colors.chart1,
+        borderColor: colors.chart1,
+      },
+      {
+        ...baseData.datasets[1],
+        backgroundColor: colors.chart2,
+        borderColor: colors.chart2,
+      },
+    ],
+  }), [colors]);
+
+  const options = useMemo(() => ({
+    ...baseOptions,
+    plugins: {
+      ...baseOptions.plugins,
+      legend: {
+        ...baseOptions.plugins.legend,
+        labels: {
+          color: colors.mutedForeground,
+          font: { size: 12 },
+        },
+      },
+      tooltip: {
+        ...baseOptions.plugins.tooltip,
+        backgroundColor: colors.card,
+        titleColor: colors.cardForeground,
+        bodyColor: colors.cardForeground,
+        borderColor: colors.border,
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: colors.mutedForeground, font: { size: 12 } },
+        grid: { color: colors.muted },
+      },
+      y: {
+        ticks: { color: colors.mutedForeground, font: { size: 12 } },
+        grid: { color: colors.muted },
+      },
+    },
+  }), [colors]);
+
   return (
     <div className="h-[300px] w-full">
       <Bar data={data} options={options} />

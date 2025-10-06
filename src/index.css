@@ -79,7 +79,7 @@ All colors MUST be HSL.
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 222.2 84% 5%;
     --foreground: 210 40% 98%;
 
     --card: 222.2 84% 4.9%;
@@ -114,6 +114,18 @@ All colors MUST be HSL.
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+    /* AMOLED override */
+  }
+
+  .dark[data-amoled] {
+    --background: 0 0% 0%;
+    --card: 0 0% 0%;
+    --popover: 0 0% 0%;
+    --secondary: 0 0% 6%;
+    --muted: 0 0% 6%;
+    --accent: 0 0% 6%;
+    --border: 0 0% 12%;
+    --input: 0 0% 12%;
   }
 }
 
@@ -124,5 +136,36 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Accent palettes via data-accent attribute */
+@layer base {
+  :root[data-accent='blue'] {
+    --primary: 220 70% 50%;
+    --primary-hover: 220 70% 45%;
+  }
+  :root[data-accent='violet'] {
+    --primary: 258 90% 60%;
+    --primary-hover: 258 90% 54%;
+  }
+  :root[data-accent='emerald'] {
+    --primary: 142 72% 45%;
+    --primary-hover: 142 72% 40%;
+  }
+  :root[data-accent='rose'] {
+    --primary: 350 89% 60%;
+    --primary-hover: 350 89% 54%;
+  }
+  :root[data-accent='amber'] {
+    --primary: 38 92% 50%;
+    --primary-hover: 38 92% 46%;
+  }
+}
+
+/* Glass variables */
+@layer base {
+  :root {
+    --glass-blur: 12px;
   }
 }
