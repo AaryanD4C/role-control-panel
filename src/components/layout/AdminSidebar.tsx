@@ -1,9 +1,9 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { 
-  LayoutDashboard, 
-  Users, 
-  BarChart3, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Users,
+  BarChart3,
+  Settings,
   Activity,
   LogOut,
   Menu
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface SidebarProps {
   userRole: 'Admin' | 'Editor' | 'Viewer';
@@ -58,27 +59,49 @@ export function AdminSidebar({ userRole }: SidebarProps) {
   const visibleItems = navItems.filter(item => item.roles.includes(userRole));
 
   return (
-    <div className={cn(
-      "h-screen bg-admin-sidebar text-white flex flex-col transition-all duration-300",
-      collapsed ? "w-16" : "w-64"
-    )}>
+    <motion.aside
+      initial={false}
+      animate={{ width: collapsed ? 64 : 256 }}
+      transition={{ type: "spring", stiffness: 260, damping: 30 }}
+      className={cn(
+        "sticky top-0 h-screen bg-admin-sidebar text-white flex flex-col border-r border-admin-sidebar-hover",
+        "will-change-[width] z-40"
+      )}
+      style={{ width: collapsed ? 64 : 256 }}
+    >
       {/* Header */}
       <div className="p-4 border-b border-admin-sidebar-hover flex items-center justify-between">
-        {!collapsed && (
-          <h1 className="text-xl font-bold">Admin Panel</h1>
-        )}
+        <AnimatePresence initial={false}>
+          {!collapsed && (
+            <motion.h1
+              key="title"
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              className="text-xl font-bold"
+            >
+              Admin Panel
+            </motion.h1>
+          )}
+        </AnimatePresence>
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setCollapsed(!collapsed)}
           className="text-white hover:bg-admin-sidebar-hover"
         >
-          <Menu size={20} />
+          <motion.span
+            animate={{ rotate: collapsed ? 180 : 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+            className="inline-flex"
+          >
+            <Menu size={20} />
+          </motion.span>
         </Button>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-2">
+      <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.href;
@@ -94,9 +117,19 @@ export function AdminSidebar({ userRole }: SidebarProps) {
               )}
             >
               <Icon size={20} className="shrink-0" />
-              {!collapsed && (
-                <span className="ml-3 font-medium">{item.title}</span>
-              )}
+              <AnimatePresence initial={false}>
+                {!collapsed && (
+                  <motion.span
+                    key={`${item.href}-label`}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -8 }}
+                    className="ml-3 font-medium"
+                  >
+                    {item.title}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </NavLink>
           );
         })}
@@ -113,9 +146,21 @@ export function AdminSidebar({ userRole }: SidebarProps) {
           )}
         >
           <LogOut size={20} />
-          {!collapsed && <span className="ml-3">Logout</span>}
+          <AnimatePresence initial={false}>
+            {!collapsed && (
+              <motion.span
+                key="logout-label"
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -6 }}
+                className="ml-3"
+              >
+                Logout
+              </motion.span>
+            )}
+          </AnimatePresence>
         </Button>
       </div>
-    </div>
+    </motion.aside>
   );
 }
